@@ -1,0 +1,43 @@
+#!/bin/bash
+
+# 1. Load the configuration file
+CONF_FILE="$HOME/.rbackup_conf"
+if [[ -f "$CONF_FILE" ]]; then
+    source "$CONF_FILE"
+else
+    echo "Error: Configuration file $CONF_FILE not found."
+    echo "Please create it and define RCLONE_DEST (e.g., RCLONE_DEST=\"gdrive:backups\")."
+    exit 1
+fi
+
+# Ensure the destination variable is set
+if [[ -z "$RCLONE_DEST" ]]; then
+    echo "Error: RCLONE_DEST is not set in $CONF_FILE."
+    exit 1
+fi
+
+# 2. Get the current directory and format the date
+CURRENT_DIR="$PWD"
+DATE_STR=$(date +"%Y-%m-%d")
+
+# 3. Flatten the OS path
+# - Removes the leading slash
+# - Replaces all remaining slashes with underscores
+FLATTENED_PATH=$(echo "$CURRENT_DIR" | sed 's|^/||' | sed 's|/|_|g')
+
+# 4. Construct the final destination path
+# Format: remote:backups/<YYYY-mm-dd>_<flattened_os_path>
+FINAL_DEST="${RCLONE_DEST}/${DATE_STR}_${FLATTENED_PATH}"
+
+# 5. Run the rclone command
+echo "Backing up: $CURRENT_DIR"
+echo "Destination: $FINAL_DEST"
+echo "------------------------------------------------"
+
+# copy: Copies files from source to dest, skipping already copied files.
+# -P: Shows real-time progress.
+# -v: Verbose (optional, but good to see what's happening).
+rclone copy "$CURRENT_DIR" "$FINAL_DEST" -P -v
+
+echo "------------------------------------------------"
+echo "Backup complete!"

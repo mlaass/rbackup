@@ -1,0 +1,78 @@
+# RBackup Path Backup
+
+A lightweight command-line utility to back up any directory to any remote storage supported by `rclone` (Google Drive, S3, Backblaze B2, SFTP, and more).
+
+When run, the script creates a timestamped folder on your remote, flattening the local OS path so you always know exactly where the backup came from.
+
+For example, backing up `/home/user/projects/website` on March 17, 2026, will create:
+`gdrive:rbackups/2026-03-17_home_user_projects_website/`
+
+> **Note:** The examples below use Google Drive as the remote (`gdrive`), but any rclone-supported remote works — just substitute the remote name and adjust the destination path accordingly.
+
+## Prerequisites
+
+You need to have `rclone` installed on your system.
+* **macOS:** `brew install rclone`
+* **Linux:** `sudo apt install rclone` (or use your package manager)
+* **Windows (via WSL/Git Bash):** `winget install Rclone.Rclone`
+
+## Step 1: Configure an rclone Remote
+
+Before using the script, you need to configure at least one rclone remote. The example below uses Google Drive, but the process is similar for any provider — run `rclone config` and follow the prompts for your chosen storage type.
+
+1. Open your terminal and run:
+   ```bash
+   rclone config
+   ```
+2. Type `n` to create a **New remote**.
+3. Name the remote (e.g. **`gdrive`** for Google Drive). This name is what you'll use in `.rbackup_conf`.
+4. For the storage type, select your provider from the list. For Google Drive, type the corresponding number or simply type `drive`.
+5. Leave **Client ID** and **Client Secret** blank by just pressing `Enter` for both.
+6. For **Scope**, choose `1` (Full access to all files).
+7. Leave **Service Account Credentials** blank (`Enter`).
+8. For **Edit advanced config**, type `n`.
+9. For **Use auto config**, type `y`. This will open your web browser. Log in to your Google account and grant rclone permission to access your Drive.
+10. For **Configure this as a Shared Drive**, type `n` (unless you are specifically backing up to a Team/Shared Drive).
+11. Type `y` to confirm the configuration, then `q` to quit.
+
+## Step 2: Set Up the Configuration Dotfile
+
+The script looks for a configuration file in your home directory to know where to send the backups.
+
+1. Create a file named `.rbackup_conf` in your home folder:
+   ```bash
+   nano ~/.rbackup_conf
+   ```
+2. Add the following line, using the name of your rclone remote and the desired root folder:
+   ```bash
+   RCLONE_DEST="gdrive:rbackups"
+   ```
+   Replace `gdrive` with your remote's name and `rbackups` with your preferred destination folder.
+3. Save and exit.
+
+## Step 3: Install the Script
+
+To run this command from any folder on your computer, you need to make it executable and move it to your system's PATH.
+
+1. Make the script executable:
+   ```bash
+   chmod +x rbackup
+   ```
+2. Copy it to a directory in your PATH (requires sudo):
+   ```bash
+   sudo cp rbackup /usr/local/bin/
+   ```
+
+## Usage
+
+Simply navigate to any directory you want to back up and run the command:
+
+```bash
+cd /path/to/my/important/folder
+rbackup
+```
+
+The script will output its progress in the terminal and let you know when the backup is complete.
+
+### How it handles duplicates
+Because `rclone copy` is used, running the script multiple times on the same day in the same folder is completely safe. It will only upload files that have changed or been added since the last run that day.
