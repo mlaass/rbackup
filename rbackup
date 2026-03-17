@@ -19,20 +19,17 @@ fi
 # 2. Parse subcommand and flags
 SUBCMD=""
 INCLUDE_HIDDEN=false
+TIMELESS=false
 for arg in "$@"; do
     case "$arg" in
         time) SUBCMD="time" ;;
         --all) INCLUDE_HIDDEN=true ;;
+        --timeless) TIMELESS=true ;;
     esac
 done
 
 # 3. Get the current directory and format the timestamp
 CURRENT_DIR="$PWD"
-if [[ "$SUBCMD" == "time" ]]; then
-    DATE_STR=$(date +"%Y-%m-%d_%H-%M")
-else
-    DATE_STR=$(date +"%Y-%m-%d")
-fi
 
 # 4. Flatten the OS path
 # - Removes the leading slash
@@ -40,8 +37,18 @@ fi
 FLATTENED_PATH=$(echo "$CURRENT_DIR" | sed 's|^/||' | sed 's|/|_|g')
 
 # 5. Construct the final destination path
-# Format: remote:backups/<YYYY-mm-dd[_HH-MM]>_<flattened_os_path>
-FINAL_DEST="${RCLONE_DEST}/${DATE_STR}_${FLATTENED_PATH}"
+if [[ "$TIMELESS" == true ]]; then
+    # Format: remote:backups/<flattened_os_path>
+    FINAL_DEST="${RCLONE_DEST}/${FLATTENED_PATH}"
+elif [[ "$SUBCMD" == "time" ]]; then
+    # Format: remote:backups/<YYYY-mm-dd_HH-MM>_<flattened_os_path>
+    DATE_STR=$(date +"%Y-%m-%d_%H-%M")
+    FINAL_DEST="${RCLONE_DEST}/${DATE_STR}_${FLATTENED_PATH}"
+else
+    # Format: remote:backups/<YYYY-mm-dd>_<flattened_os_path>
+    DATE_STR=$(date +"%Y-%m-%d")
+    FINAL_DEST="${RCLONE_DEST}/${DATE_STR}_${FLATTENED_PATH}"
+fi
 
 # 6. Run the rclone command
 echo "Backing up: $CURRENT_DIR"

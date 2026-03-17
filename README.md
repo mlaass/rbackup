@@ -87,6 +87,18 @@ rbackup time
 
 This is useful when you want multiple distinct backups of the same directory within a single day.
 
+### Timeless backup
+
+To back up without any date or time prefix — always writing to the same destination folder — use the `--timeless` flag:
+
+```bash
+rbackup --timeless
+```
+
+This creates: `gdrive:rbackups/home_user_projects_website/`
+
+Re-running it will sync only changed or new files into that same folder, making it useful as a persistent "latest snapshot".
+
 ### Hidden files and directories
 
 By default, hidden files and directories (those starting with `.`, e.g. `.git`, `.env`) are **excluded** from the backup. To include them, pass the `--all` flag:
