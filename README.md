@@ -7,6 +7,9 @@ When run, the script creates a timestamped folder on your remote, flattening the
 For example, backing up `/home/user/projects/website` on March 17, 2026, will create:
 `gdrive:rbackups/2026-03-17_home_user_projects_website/`
 
+With `rbackup time`, the folder includes the hour and minute:
+`gdrive:rbackups/2026-03-17_14-05_home_user_projects_website/`
+
 > **Note:** The examples below use Google Drive as the remote (`gdrive`), but any rclone-supported remote works — just substitute the remote name and adjust the destination path accordingly.
 
 ## Prerequisites
@@ -73,6 +76,16 @@ rbackup
 ```
 
 The script will output its progress in the terminal and let you know when the backup is complete.
+
+### Timed backup
+
+To include the current hour and minute in the destination folder name, use the `time` subcommand:
+
+```bash
+rbackup time
+```
+
+This is useful when you want multiple distinct backups of the same directory within a single day.
 
 ### How it handles duplicates
 Because `rclone copy` is used, running the script multiple times on the same day in the same folder is completely safe. It will only upload files that have changed or been added since the last run that day.
