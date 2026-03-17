@@ -87,5 +87,14 @@ rbackup time
 
 This is useful when you want multiple distinct backups of the same directory within a single day.
 
+### Hidden files and directories
+
+By default, hidden files and directories (those starting with `.`, e.g. `.git`, `.env`) are **excluded** from the backup. To include them, pass the `--all` flag:
+
+```bash
+rbackup --all
+rbackup time --all
+```
+
 ### How it handles duplicates
 Because `rclone copy` is used, running the script multiple times on the same day in the same folder is completely safe. It will only upload files that have changed or been added since the last run that day.

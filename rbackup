@@ -16,8 +16,15 @@ if [[ -z "$RCLONE_DEST" ]]; then
     exit 1
 fi
 
-# 2. Parse subcommand
-SUBCMD="${1:-}"
+# 2. Parse subcommand and flags
+SUBCMD=""
+INCLUDE_HIDDEN=false
+for arg in "$@"; do
+    case "$arg" in
+        time) SUBCMD="time" ;;
+        --all) INCLUDE_HIDDEN=true ;;
+    esac
+done
 
 # 3. Get the current directory and format the timestamp
 CURRENT_DIR="$PWD"
@@ -44,7 +51,12 @@ echo "------------------------------------------------"
 # copy: Copies files from source to dest, skipping already copied files.
 # -P: Shows real-time progress.
 # -v: Verbose (optional, but good to see what's happening).
-rclone copy "$CURRENT_DIR" "$FINAL_DEST" -P -v
+# By default, hidden files and directories (dot-prefixed) are excluded.
+if [[ "$INCLUDE_HIDDEN" == true ]]; then
+    rclone copy "$CURRENT_DIR" "$FINAL_DEST" -P -v
+else
+    rclone copy "$CURRENT_DIR" "$FINAL_DEST" -P -v --exclude ".*" --exclude ".*/**"
+fi
 
 echo "------------------------------------------------"
 echo "Backup complete!"
