@@ -20,12 +20,44 @@ fi
 SUBCMD=""
 INCLUDE_HIDDEN=false
 TIMELESS=false
-for arg in "$@"; do
-    case "$arg" in
+FILTER_ARGS=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
         time) SUBCMD="time" ;;
         --all) INCLUDE_HIDDEN=true ;;
         --timeless) TIMELESS=true ;;
+        --include=*) FILTER_ARGS+=("--include" "${1#--include=}") ;;
+        --include) shift; FILTER_ARGS+=("--include" "$1") ;;
+        --exclude=*) FILTER_ARGS+=("--exclude" "${1#--exclude=}") ;;
+        --exclude) shift; FILTER_ARGS+=("--exclude" "$1") ;;
+        --help|-h)
+            cat <<'EOF'
+Usage: rbackup [SUBCOMMAND] [OPTIONS]
+
+Back up the current directory to the rclone remote configured in ~/.rbackup_conf.
+
+Subcommands:
+  (none)      Date-stamped backup: <YYYY-mm-dd>_<path>
+  time        Datetime-stamped backup: <YYYY-mm-dd_HH-MM>_<path>
+
+Options:
+  --timeless            No date/time prefix — always writes to the same folder
+  --all                 Include hidden files and directories (e.g. .git, .env)
+  --include=GLOB        Only include files matching GLOB (repeatable)
+  --exclude=GLOB        Exclude files matching GLOB (repeatable)
+  -h, --help            Show this help message
+
+Examples:
+  rbackup
+  rbackup time
+  rbackup --timeless
+  rbackup --exclude="*.log" --exclude="build/**"
+  rbackup time --all --include="*.py"
+EOF
+            exit 0
+            ;;
     esac
+    shift
 done
 
 # 3. Get the current directory and format the timestamp
@@ -59,11 +91,12 @@ echo "------------------------------------------------"
 # -P: Shows real-time progress.
 # -v: Verbose (optional, but good to see what's happening).
 # By default, hidden files and directories (dot-prefixed) are excluded.
-if [[ "$INCLUDE_HIDDEN" == true ]]; then
-    rclone copy "$CURRENT_DIR" "$FINAL_DEST" -P -v
-else
-    rclone copy "$CURRENT_DIR" "$FINAL_DEST" -P -v --exclude ".*" --exclude ".*/**"
+RCLONE_ARGS=(-P -v)
+if [[ "$INCLUDE_HIDDEN" != true ]]; then
+    RCLONE_ARGS+=(--exclude ".*" --exclude ".*/**")
 fi
+RCLONE_ARGS+=("${FILTER_ARGS[@]}")
+rclone copy "$CURRENT_DIR" "$FINAL_DEST" "${RCLONE_ARGS[@]}"
 
 echo "------------------------------------------------"
 echo "Backup complete!"

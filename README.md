@@ -99,6 +99,22 @@ This creates: `gdrive:rbackups/home_user_projects_website/`
 
 Re-running it will sync only changed or new files into that same folder, making it useful as a persistent "latest snapshot".
 
+### Filtering with --include and --exclude
+
+You can pass glob patterns to narrow what gets backed up. Both flags can be used multiple times and accept any glob pattern supported by rclone:
+
+```bash
+rbackup --include="*.py" --include="*.md"
+rbackup --exclude="*.log" --exclude="build/**"
+rbackup time --include="src/**" --exclude="*.tmp"
+```
+
+User-provided filters are applied **after** the default hidden-file exclusion. If you need to include hidden files alongside custom filters, combine with `--all`:
+
+```bash
+rbackup --all --include="*.py"
+```
+
 ### Hidden files and directories
 
 By default, hidden files and directories (those starting with `.`, e.g. `.git`, `.env`) are **excluded** from the backup. To include them, pass the `--all` flag:
