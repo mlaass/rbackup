@@ -7,6 +7,9 @@ When run, the script creates a timestamped folder on your remote, flattening the
 For example, backing up `/home/user/projects/website` on March 17, 2026, will create:
 `gdrive:rbackups/2026-03-17_home_user_projects_website/`
 
+On Windows, backing up `C:\Users\moritz\projects\website` creates:
+`gdrive:rbackups/2026-03-17_C_Users_moritz_projects_website/`
+
 With `rbackup time`, the folder includes the hour and minute:
 `gdrive:rbackups/2026-03-17_14-05_home_user_projects_website/`
 
@@ -17,7 +20,7 @@ With `rbackup time`, the folder includes the hour and minute:
 You need to have `rclone` installed on your system.
 * **macOS:** `brew install rclone`
 * **Linux:** `sudo apt install rclone` (or use your package manager)
-* **Windows (via WSL/Git Bash):** `winget install Rclone.Rclone`
+* **Windows:** `winget install Rclone.Rclone`
 
 ## Step 1: Configure an rclone Remote
 
@@ -42,6 +45,8 @@ Before using the script, you need to configure at least one rclone remote. The e
 
 The script looks for a configuration file in your home directory to know where to send the backups.
 
+### Linux / macOS (bash)
+
 1. Create a file named `.rbackup_conf` in your home folder:
    ```bash
    nano ~/.rbackup_conf
@@ -53,9 +58,20 @@ The script looks for a configuration file in your home directory to know where t
    Replace `gdrive` with your remote's name and `rbackups` with your preferred destination folder.
 3. Save and exit.
 
+### Windows (PowerShell)
+
+The Windows installer creates this file for you automatically. If you need to edit it:
+```powershell
+notepad "$HOME\.rbackup_conf.ps1"
+```
+It should contain:
+```powershell
+$RCLONE_DEST = "gdrive:rbackups"
+```
+
 ## Step 3: Install the Script
 
-To run this command from any folder on your computer, you need to make it executable and move it to your system's PATH.
+### Linux / macOS
 
 1. Make the script executable:
    ```bash
@@ -65,6 +81,21 @@ To run this command from any folder on your computer, you need to make it execut
    ```bash
    sudo cp rbackup /usr/local/bin/
    ```
+
+### Windows
+
+Run the PowerShell installer from the repo directory:
+```powershell
+.\install_win.ps1
+```
+
+This will:
+- Install `rbackup.ps1` to `~/.rbackup/`
+- Create a `rbackup.cmd` shim so the command works from both PowerShell and CMD
+- Add `~/.rbackup/` to your user PATH
+- Create a config template at `~/.rbackup_conf.ps1`
+
+Restart your terminal after installing.
 
 ## Usage
 
